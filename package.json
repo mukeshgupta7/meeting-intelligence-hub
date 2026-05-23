@@ -1,7 +1,8 @@
 {
   "name": "meeting-intelligence-hub",
-  "version": "1.0.0",
+  "version": "2.0.0-azure",
   "private": true,
+  "description": "AI-powered meeting analyst with Microsoft AI Stack (Azure OpenAI, Cognitive Services, Power Platform ready)",
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

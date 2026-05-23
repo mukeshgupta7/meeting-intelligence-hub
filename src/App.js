@@ -1,9 +1,11 @@
 import { useState, useRef, useEffect } from "react";
-import { analyzeTranscript, askQuestion } from "./gemini";
+import { analyzeTranscript, askQuestion } from "./azure-ai";
 import { SAMPLE_TRANSCRIPT, PERSONAS } from "./data";
 import "./App.css";
 
-const EMBEDDED_API_KEY = process.env.REACT_APP_GEMINI_KEY;
+const AZURE_ENDPOINT = process.env.REACT_APP_AZURE_OPENAI_ENDPOINT;
+const AZURE_API_KEY = process.env.REACT_APP_AZURE_OPENAI_KEY;
+const AZURE_DEPLOYMENT = process.env.REACT_APP_AZURE_DEPLOYMENT || "gpt-4";
 
 function Avatar({ name, size = 36 }) {
   const p = PERSONAS.find((x) => x.name === name) || {
@@ -87,13 +89,13 @@ export default function App() {
   };
 
   const analyze = async () => {
-    if (!EMBEDDED_API_KEY) { setError("API key not configured. Please set REACT_APP_GEMINI_KEY environment variable."); return; }
+    if (!AZURE_ENDPOINT || !AZURE_API_KEY) { setError("Azure OpenAI not configured. Please set REACT_APP_AZURE_OPENAI_ENDPOINT and REACT_APP_AZURE_OPENAI_KEY."); return; }
     const text = useSample ? SAMPLE_TRANSCRIPT : transcript;
     if (!text.trim()) { setError("Please paste a transcript or use the sample."); return; }
     setError("");
     setScreen("loading");
     try {
-      const data = await analyzeTranscript(EMBEDDED_API_KEY, meetingTitle || "Team Meeting", text);
+      const data = await analyzeTranscript({ endpoint: AZURE_ENDPOINT, apiKey: AZURE_API_KEY, deployment: AZURE_DEPLOYMENT }, meetingTitle || "Team Meeting", text);
       setResults(data);
       setScreen("results");
       setActiveTab("summary");
@@ -112,7 +114,7 @@ export default function App() {
     setChatLoading(true);
     const text = useSample ? SAMPLE_TRANSCRIPT : transcript;
     try {
-      const reply = await askQuestion(EMBEDDED_API_KEY, meetingTitle, text, results, chatHistory, msg);
+      const reply = await askQuestion({ endpoint: AZURE_ENDPOINT, apiKey: AZURE_API_KEY, deployment: AZURE_DEPLOYMENT }, meetingTitle, text, results, chatHistory, msg);
       setChatHistory((h) => [...h, { role: "assistant", content: reply }]);
     } catch {
       setChatHistory((h) => [...h, { role: "assistant", content: "Sorry, couldn't process that. Please try again." }]);

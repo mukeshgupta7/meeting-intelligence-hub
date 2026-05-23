@@ -1,8 +1,10 @@
-# 🧠 Meeting Intelligence Hub
+# 🧠 Meeting Intelligence Hub — Microsoft AI Stack Edition
 
-> AI-powered meeting analyst — instant summaries, action items, risk detection & live Q&A from any transcript.
+> AI-powered meeting analyst built on **Microsoft AI Stack** — Azure OpenAI, Cognitive Services, Power Platform ready.
+> Instant summaries, action items, risk detection & live Q&A from any transcript.
 
-**Hackathon Theme: AI at Work · Productivity & Teamwork Reimagined**
+**Powered by:** Azure OpenAI (GPT-4) | Azure Cognitive Services | GitHub Copilot | Power Platform Ready
+**Theme:** AI at Work · Productivity & Teamwork Reimagined
 
 ---
 
@@ -26,21 +28,86 @@
 
 ---
 
-## 🆓 Free AI Model Setup (No credit card needed)
+## ☁️ Microsoft AI Stack Setup
 
-This project uses **Google Gemini 1.5 Flash** — completely free.
+This project uses **Azure OpenAI (GPT-4)** and is ready for enterprise deployment with Microsoft AI Services.
 
-### Step 1: Get your free Gemini API key
-1. Go to [https://aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
-2. Sign in with any Google account
-3. Click **"Create API key"**
-4. Copy the key (starts with `AIza…`)
+### Prerequisites
+- Azure subscription (free tier available: $200 credits for 30 days)
+- Azure CLI installed: [Install Guide](https://learn.microsoft.com/cli/azure/install-azure-cli)
 
-### Free tier limits
-- ✅ **1,500 requests/day** free
-- ✅ No credit card required
-- ✅ No billing setup needed
-- ✅ Resets every 24 hours
+### Step 1: Create Azure OpenAI Resource
+
+```bash
+# Login to Azure
+az login
+
+# Create a resource group
+az group create --name meeting-intelligence --location eastus
+
+# Create Azure OpenAI resource
+az cognitiveservices account create \
+  --name meeting-openai-resource \
+  --resource-group meeting-intelligence \
+  --kind OpenAI \
+  --sku s0 \
+  --location eastus \
+  --yes
+ (includes Azure SDK packages)
+npm install
+
+# 3. Create .env.local with your Azure credentials
+cp .env.example .env.local
+# Edit .env.local with your Azure OpenAI endpoint and key
+
+# 4. Start dev server
+npm start
+# Opens http://localhost:3000
+```
+
+**Environment variables required** — set your Azure OpenAI credentials in `.env.local` before running
+# Deploy GPT-4 model to your resource
+az cognitiveservices account deployment create \
+  --name meeting-openai-resource \
+  --resource-group meeting-intelligence \
+  --deployment-id gpt-4 \
+  --model-name gpt-4 \
+  --model-version 0613 \
+  --model-format OpenAI \
+  --sku-name Standard \
+  --sku-capacity 1
+```
+
+### Step 3: Get API Key
+
+```bash
+# Retrieve your API key
+az cognitiveservices account keys list \
+  --name meeting-openai-resource \
+  --resource-group meeting-intelligence \
+  --query key1 --output tsv
+```
+
+### Step 4: Configure Environment
+
+Copy `.env.example` to `.env.local` and fill in your Azure credentials:
+
+```bash
+cp .env.example .env.local
+```
+
+Edit `.env.local`:
+```env
+REACT_APP_AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com/
+REACT_APP_AZURE_OPENAI_KEY=<your-api-key>
+REACT_APP_AZURE_DEPLOYMENT=gpt-4
+```
+
+### Pricing & Limits
+- **Free Tier:** $200 credits for 30 days (great for development/testing)
+- **Pay-as-you-go:** ~$0.03 per 1K tokens (input) | ~$0.06 per 1K tokens (output)
+- **Enterprise:** Contact Azure sales for custom pricing
+- [Azure OpenAI Pricing](https://azure.microsoft.com/pricing/details/cognitive-services/openai-service/)
 
 ---
 
@@ -65,74 +132,116 @@ npm start
 
 ---
 
-## ☁️ Deploy for Free (Vercel — Recommended)
+## 🚀 Deploy Free to the Cloud
 
-### Option A: One-click deploy
-Click the **Deploy with Vercel** button above.
+Choose your platform and deploy in minutes with **complete step-by-step copy-paste commands**:
 
-### Option B: Manual deploy via CLI
+👉 **[See DETAILED_DEPLOYMENT.md](./DETAILED_DEPLOYMENT.md) for full instructions**
+
+| Platform | ⏱ Time | Best For | Free Tier |
+|----------|--------|----------|-----------|
+| **Azure Static Web Apps** ⭐ | 15 min | Native Azure, auto-deploy | 100 GB/mo |
+| **Netlify** | 5 min | Easiest setup, global CDN | 100 GB/mo |
+| **Vercel** | 5 min | Optimized for React | 100 GB/mo |
+| **GitHub Pages** | 15 min | Static site, pure GitHub | Unlimited |
+| **Azure Container Instances** | 20 min | Containerized, Docker | $50 credit |
+
+---
+
+## ☁️ Quick Paths (Choose One)
+
+### 🟦 Azure Static Web Apps (Recommended)
 ```bash
-# Install Vercel CLI
+az staticwebapp create \
+  --name meeting-intelligence-hub \
+  --resource-group meeting-intelligence \
+  --source https://github.com/YOUR_USERNAME/meeting-intelligence-hub \
+  --branch main \
+  --login-with-github
+```
+→ [Full guide in DETAILED_DEPLOYMENT.md](./DETAILED_DEPLOYMENT.md#-path-1-azure-static-web-apps-recommended)
+
+### 🟠 Netlify (Easiest - 5 min)
+1. Build: `npm run build`
+2. Drop `/build` folder at [app.netlify.com/drop](https://app.netlify.com/drop)
+3. Done! Live URL instant ✅
+
+→ [Full guide in DETAILED_DEPLOYMENT.md](./DETAILED_DEPLOYMENT.md#-path-2-netlify-easiest---5-minutes)
+
+### 🔴 Vercel (Best React)
+```bash
 npm i -g vercel
-
-# Build and deploy
-npm run build
 vercel --prod
-
-# Follow prompts — your live URL will be printed at the end
-# e.g. https://meeting-intelligence-hub.vercel.app
 ```
 
-### Option C: Netlify drag-and-drop
-```bash
-# Build the project
-npm run build
-
-# Go to https://app.netlify.com/drop
-# Drag and drop the /build folder
-# Get a live URL instantly — no account needed
-```
+→ [Full guide in DETAILED_DEPLOYMENT.md](./DETAILED_DEPLOYMENT.md#-path-3-vercel-5-minutes)
 
 ---
 
-## ☁️ Other Free Hosting Options
+## 🎯 Recommended: Start with Azure Static Web Apps
 
-| Platform | Command | Notes |
-|---|---|---|
-| **Vercel** | `vercel --prod` | Best DX, instant deploys |
-| **Netlify** | Drag `/build` folder | No CLI needed |
-| **GitHub Pages** | `npm run build && gh-pages -d build` | Needs `gh-pages` package |
-| **Render** | Connect GitHub repo | Auto-deploys on push |
+**Why?**
+- ✅ Completely free (100 GB/month bandwidth)
+- ✅ Native integration with your Azure OpenAI
+- ✅ Auto-deploys on GitHub push
+- ✅ Scales to backend later (Azure Functions)
+- ✅ 15 minutes to live
 
----
+**Get started:** [DETAILED_DEPLOYMENT.md - Azure Static Web Apps](./DETAILED_DEPLOYMENT.md#-path-1-azure-static-web-apps-recommended)
 
-## 🏗️ Architecture
+--- — Microsoft AI Stack
 
 ```
-┌─────────────────────────────────────────────────────┐
-│                   React Frontend                     │
-│                                                     │
-│  ┌──────────┐    ┌────────────┐    ┌─────────────┐  │
-│  │ Transcript│───▶│  gemini.js │───▶│ Results UI  │  │
-│  │  Input   │    │  (API layer)│    │  Dashboard  │  │
-│  └──────────┘    └────────────┘    └─────────────┘  │
-│                        │                  │          │
-│                        ▼                  ▼          │
-│               ┌──────────────┐   ┌──────────────┐   │
-│               │ Gemini 1.5   │   │  AI Chat Q&A │   │
-│               │ Flash API    │   │  (follow-ups)│   │
-│               └──────────────┘   └──────────────┘   │
-└─────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────┐
+│                     React Frontend (SPA)                           │
+│                                                                    │
+│  ┌──────────┐    ┌───────────┐    ┌─────────────┐                │
+│  │Transcript│───▶│ azure-ai  │───▶│ Results UI  │                │
+│  │  Input   │    │  (Service)│    │ Dashboard   │                │
+│  └──────────┘    └───────────┘    └─────────────┘                │
+│                        │                  │                       │
+│                        ▼                  ▼                       │
+│      ┌─────────────────────────────────────────┐                 │
+│      │     Azure OpenAI REST API (GPT-4)       │                 │
+│      │   gpt-4 deployment in East US region    │                 │
+│      └─────────────────────────────────────────┘                 │
+│                        │                                          │
+│      ┌────────────────────────────────────────┐                  │
+│      │  Microsoft AI Services (Optional)       │                  │
+│      │  • Text Analytics (Sentiment, Entities)│                  │
+│      │  • Speech Services (Transcription)     │                  │
+│      │  • Document Intelligence (OCR)        │                  │
+│      └────────────────────────────────────────┘                  │
+│                        │                                          │
+│      ┌────────────────────────────────────────┐                  │
+│      │  Power Platform (Optional)              │                  │
+│      │  • Power Automate (Workflows)          │                  │
+│      │  • Power BI (Analytics Dashboard)      │                  │
+│      │  • Power Apps (Mobile/Desktop Apps)    │                  │
+│      └────────────────────────────────────────┘                  │
+└────────────────────────────────────────────────────────────────────┘
+```
+    # HTML shell with Google Fonts
+├── src/
+│   ├── App.js                  # Main UI — all screens and tabs (Azure OpenAI)
+│   ├── App.css                 # Complete stylesheet
+│   ├── azure-ai.js             # Azure OpenAI + Cognitive Services integration
+│   │                            # (analyzeTranscript, askQuestion, service config)
+│   ├── data.js                 # Sample transcript + persona colors
+│   └── index.js                # React entry point
+├── .env.example                # Azure credentials reference
+├── .env.local                  # Your actual Azure credentials (git ignored)
+├── .gitignore
+├── package.json                # Dependencies: @azure/openai, @azure/identity, etc.
+└── README.md
 ```
 
-**Data flow:**
-1. User pastes transcript → `analyzeTranscript()` sends structured prompt to Gemini
-2. Gemini returns JSON → parsed into 6 result categories
-3. Dashboard renders tabs: Summary / Actions / Participants / Risks / Chat
-4. Chat tab uses conversation history + full transcript context for Q&A
-
----
-
+### Microsoft AI SDKs Included
+- `@azure/openai` — Azure OpenAI API client
+- `@azure/identity` — Azure authentication (DefaultAzureCredential)
+- `@azure/ai-text-analytics` — Sentiment, entity extraction, key phrases
+- `@azure/ai-language-conversations` — Conversational analysis
+- `@azure/cognitiveservices-speech` — Speech-to-text, text-to-speech
 ## 📁 Project Structure
 
 ```
@@ -140,18 +249,142 @@ meeting-intelligence-hub/
 ├── public/
 │   └── index.html          # HTML shell with Google Fonts
 ├── src/
-│   ├── App.js              # Main UI — all screens and tabs
-│   ├── App.css             # Complete stylesheet
-│   ├── gemini.js           # Gemini API integration (analyzeTranscript, askQuestion)
-│   ├── data.js             # Sample transcript + persona colors
-│   └── index.js            # React entry point
-├── .env.example            # API key reference (not used in app)
-├── .gitignore
-├── package.json
-└── README.md
+│   ├── App.js      & Extensions
+
+### Swap Azure Deployment
+Edit `.env.local` to use different Azure OpenAI deployments:
+```env
+# Current (GPT-4):
+REACT_APP_AZURE_DEPLOYMENT=gpt-4
+
+# Or GPT-4 Turbo:
+REACT_APP_AZURE_DEPLOYMENT=gpt-4-turbo
+
+# Or GPT-35-Turbo (cheaper):
+REACT_APP_AZURE_DEPLOYMENT=gpt-35-turbo
+```
+
+### � Security & Best Practices
+
+- **Never commit `.env.local`** — use `.env.example` as template
+- **Rotate API keys regularly** via Azure Portal
+- **Use Azure Key Vault** for production deployments:
+  ```bash
+  az keyvault secret set --vault-name my-vault --name azure-openai-key --value <key>
+  ```
+- **Enable managed identities** instead of key-based auth for Azure services
+- **Monitor costs** with Azure Cost Management:
+  ```bash
+  az cost management query create --query-definition '{...}'
+  ```
+
+---
+
+## 📊 Monitoring & Analytics
+
+Monitor your Azure OpenAI usage:
+```bash
+# View token usage and costs
+az monitor metrics list \
+  --resource-group meeting-intelligence \
+  --resource-namespace Microsoft.CognitiveServices \
+  --resource-type accounts
 ```
 
 ---
+
+## 🚀 Production Deployment
+
+### Option 1: Azure Static Web Apps (Recommended)
+```bash
+# Create Static Web App
+az staticwebapp create \
+  --name meeting-intelligence \
+  --resource-group meeting-intelligence \
+  --source https://github.com/YOUR_USERNAME/meeting-intelligence-hub \
+  --branch main \
+  --login-with-github
+
+# Set environment variables
+az staticwebapp appsettings set \
+  --name meeting-intelligence \
+  --setting-names REACT_APP_AZURE_OPENAI_ENDPOINT REACT_APP_AZURE_OPENAI_KEY
+```
+
+### Option 2: Azure Container Instances
+```bash
+# Build Docker image
+docker build -t meeting-intelligence:latest .
+
+# Push to Azure Container Registry
+az acr build --registry myregistry --image meeting-intelligence:latest .
+
+# Deploy
+az container create \
+  --resource-group meeting-intelligence \
+  --name meeting-intelligence \
+  --image myregistry.azurecr.io/meeting-intelligence:latest \
+  --environment-variables REACT_APP_AZURE_OPENAI_ENDPOINT=<value>
+```
+
+---
+
+## 📄 License
+
+MIT — use freely for your hackathon and beyond.
+
+---
+
+## 🤝 Contributing
+
+Built with **GitHub Copilot** — AI-assisted development for faster iteration.
+
+PRs welcome! Areas for contribution:
+- [ ] Azure Speech Services integration (audio → text)
+- [ ] Power BI dashboard template
+- [ ] Mobile app (React Native)
+- [ ] Meeting scheduler integration (Outlook/Teams)
+- [ ] Multi-language support (Azure Translator)
+import { TextAnalyticsClient, AzureKeyCredential } from "@azure/ai-text-analytics";
+
+// In analyzeTranscript()
+const textAnalyticsClient = new TextAnalyticsClient(
+  process.env.REACT_APP_AZURE_TEXT_ANALYTICS_ENDPOINT,
+  new AzureKeyCredential(process.env.REACT_APP_AZURE_TEXT_ANALYTICS_KEY)
+);
+```
+
+### Send Insights to Power Automate
+Configure Power Automate webhook in `.env.local`:
+```env
+REACT_APP_POWER_AUTOMATE_WEBHOOK=https://prod-xx.logic.azure.com/workflows/.../triggers/.../run
+```
+
+Then post analysis results:
+```javascript
+fetch(process.env.REACT_APP_POWER_AUTOMATE_WEBHOOK, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ analysis: results })
+});
+```
+
+### Export to Power BI
+Use Power BI REST API to push meeting analytics:
+```javascript
+// POST to Power BI Dataset Push API
+fetch(`https://api.powerbi.com/v1.0/myorg/datasets/${datasetId}/tables/meetings/rows`, {
+  method: "POST",
+  headers: {
+    "Authorization": `Bearer ${powerBiToken}`,
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({ rows: [meetingAnalysis] })
+});
+```
+
+### Add more output fields
+
 
 ## 🎯 Evaluation Criteria Coverage
 
